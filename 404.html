@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SYRMA Releases</title>
+<script>
+  // https://releases.mviis.in/<repo>/repo  ->  https://github.com/melvin-da-venceslass/<repo>
+  (function () {
+    var m = location.pathname.match(/^\/([A-Za-z0-9._-]+)\/repo\/?$/);
+    if (m) location.replace('https://github.com/melvin-da-venceslass/' + m[1]);
+  })();
+</script>
+<style>
+  body { font-family: system-ui, sans-serif; background: #f6f8fa; color: #24292f;
+         display: grid; place-items: center; min-height: 100vh; margin: 0; padding: 0 16px; text-align: center; }
+  a { color: #0969da; }
+</style>
+</head>
+<body>
+  <div>
+    <h1>Page not found</h1>
+    <p>Go to the <a href="/">SYRMA HW Tester install page</a>.</p>
+  </div>
+</body>
+</html>

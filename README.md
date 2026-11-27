@@ -1,4 +1,4 @@
-# SYRMA HW Tester
+# Honey Well IR Blaster Tester
 
 Install on Windows with one PowerShell command (no admin needed).
 
