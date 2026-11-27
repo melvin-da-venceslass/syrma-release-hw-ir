@@ -32,8 +32,14 @@ $tmpZip = Join-Path $env:TEMP "$AppName.zip"
 $tmpDir = Join-Path $env:TEMP "$AppName-extract"
 if (Test-Path $tmpDir) { Remove-Item $tmpDir -Recurse -Force }
 
-Write-Host "Downloading $DownloadUrl"
-Invoke-WebRequest -Uri $DownloadUrl -OutFile $tmpZip -UseBasicParsing
+Write-Host "Downloading Packages..."
+try {
+    Write-Progress -Activity "Downloading $AppName" -Status "Downloading package..." -PercentComplete 0
+    Invoke-WebRequest -Uri $DownloadUrl -OutFile $tmpZip -UseBasicParsing
+}
+finally {
+    Write-Progress -Activity "Downloading $AppName" -Completed
+}
 Expand-Archive -Path $tmpZip -DestinationPath $tmpDir -Force
 
 if (-not (Test-Path (Join-Path $tmpDir $ExeName))) {
