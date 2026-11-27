@@ -3,6 +3,7 @@
 #   .\install.ps1
 
 $ErrorActionPreference = 'Stop'
+$ProgressPreference    = 'SilentlyContinue'   # PS 5.1 progress bar makes big downloads very slow
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 
 # ---- EDIT THESE -------------------------------------------------------------
@@ -24,19 +25,14 @@ $tmpZip = Join-Path $env:TEMP "$AppName.zip"
 $tmpDir = Join-Path $env:TEMP "$AppName-extract"
 if (Test-Path $tmpDir) { Remove-Item $tmpDir -Recurse -Force }
 
-$localZip = Join-Path $PSScriptRoot "syrma-release-hw-ir\releases\latest\$AppName.zip"
-if (Test-Path $localZip) {
+# $PSScriptRoot is empty when run via "irm ... | iex", so only look for a local zip when run as a file
+$localZip = if ($PSScriptRoot) { Join-Path $PSScriptRoot "syrma-release-hw-ir\releases\latest\$AppName.zip" }
+if ($localZip -and (Test-Path $localZip)) {
     Write-Host "Using local release package..."
     Copy-Item $localZip $tmpZip -Force
 } else {
-    Write-Host "Downloading Packages..."
-    try {
-        Write-Progress -Activity "Downloading $AppName" -Status "Downloading package..." -PercentComplete 0
-        Invoke-WebRequest -Uri $DownloadUrl -OutFile $tmpZip -UseBasicParsing
-    }
-    finally {
-        Write-Progress -Activity "Downloading $AppName" -Completed
-    }
+    Write-Host "Downloading Packages... (about 60 MB, please wait)"
+    Invoke-WebRequest -Uri $DownloadUrl -OutFile $tmpZip -UseBasicParsing
 }
 Expand-Archive -Path $tmpZip -DestinationPath $tmpDir -Force
 
@@ -89,4 +85,4 @@ Write-Host ""
 Write-Host "$AppName installed successfully." -ForegroundColor Green
 Write-Host "  Folder   : $InstallDir"
 Write-Host "  Run      : $AppName   (in a new terminal), or use the Desktop / Start Menu shortcut"
-Write-Host "  Uninstall: .\uninstall.ps1"
+Write-Host "  Uninstall: irm $BaseUrl/syrma-release-hw-ir/uninstall | iex"
