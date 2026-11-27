@@ -1,19 +1,18 @@
 # SYRMA_HW_Tester installer
 # Usage (Administrator PowerShell):
-#   irm https://github.com/<OWNER>/<REPO>/releases/latest/download/install.ps1 | iex
+#   irm https://releases.mviis.in/syrma-release-hw-ir/releases/latest | iex
 
 $ErrorActionPreference = 'Stop'
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 
 # ---- EDIT THESE -------------------------------------------------------------
-$Owner = '<OWNER>'          # GitHub user or org
-$Repo  = '<REPO>'           # GitHub repository name
+$BaseUrl = 'https://releases.mviis.in'   # your domain (GitHub Pages)
 # -----------------------------------------------------------------------------
 
 $AppName     = 'SYRMA_HW_Tester'
 $ExeName     = "$AppName.exe"
 $InstallDir  = "C:\$AppName"
-$DownloadUrl = "https://github.com/$Owner/$Repo/releases/latest/download/$AppName.zip"
+$DownloadUrl = "$BaseUrl/syrma-release-hw-ir/releases/latest/$AppName.zip"
 
 # ---- Require admin (C:\ folder + system PATH + all-users shortcuts) ---------
 $isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()
@@ -86,4 +85,4 @@ Write-Host ""
 Write-Host "$AppName installed successfully." -ForegroundColor Green
 Write-Host "  Folder   : $InstallDir"
 Write-Host "  Run      : $AppName   (in a new terminal), or use the Desktop / Start Menu shortcut"
-Write-Host "  Uninstall: irm https://github.com/$Owner/$Repo/releases/latest/download/uninstall.ps1 | iex"
+Write-Host "  Uninstall: irm $BaseUrl/syrma-release-hw-ir/uninstall | iex"
