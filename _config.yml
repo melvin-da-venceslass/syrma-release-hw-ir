@@ -1,0 +1,31 @@
+# GitHub Pages (Jekyll) configuration for https://releases.mviis.in
+
+title: SYRMA HW Tester
+description: Install SYRMA HW Tester on Windows with one PowerShell command.
+url: "https://releases.mviis.in"
+baseurl: ""
+
+# Built-in GitHub Pages theme (no extra setup needed).
+# Other options: jekyll-theme-minimal, jekyll-theme-slate, minima
+theme: jekyll-theme-cayman
+
+# README.md is rendered as the home page (no index.html at the root)
+plugins:
+  - jekyll-readme-index
+
+# Files that must NOT be published
+exclude:
+  - package.ps1
+  - "*.cmd"
+  - "*.spec"
+  - "*.py"
+  - Gemfile
+  - Gemfile.lock
+
+# Keep the installer files exactly as they are.
+# (Files without front matter, like the index.html scripts and the zip,
+#  are copied unchanged; these entries are here for clarity.)
+include:
+  - install.ps1
+  - uninstall.ps1
+  - CNAME
