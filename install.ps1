@@ -21,18 +21,14 @@ Write-Host "Installing $AppName to $InstallDir ..." -ForegroundColor Cyan
 Get-Process -Name $AppName -ErrorAction SilentlyContinue | Stop-Process -Force
 
 # ---- Download and extract to a temp folder -----------------------------------
-$tmpZip = Join-Path $env:TEMP "$AppName.zip"
+$tmpZip = Join-Path $env:TEMP "$AppName.zip" 
 $tmpDir = Join-Path $env:TEMP "$AppName-extract"
 if (Test-Path $tmpDir) { Remove-Item $tmpDir -Recurse -Force }
 
-# $PSScriptRoot is empty when run via "irm ... | iex", so only look for a local zip when run as a file
-$localZip = if ($PSScriptRoot) { Join-Path $PSScriptRoot "syrma-release-hw-ir\releases\latest\$AppName.zip" }
-if ($localZip -and (Test-Path $localZip)) {
-    Write-Host "Using local release package..."
-    Copy-Item $localZip $tmpZip -Force
-} else {
-    Write-Host "Downloading Packages... (about 60 MB, please wait)"
-    Invoke-WebRequest -Uri $DownloadUrl -OutFile $tmpZip -UseBasicParsing
+Write-Host "Downloading latest package... (about 60 MB, please wait)"
+Invoke-WebRequest -Uri $DownloadUrl -OutFile $tmpZip -UseBasicParsing -Headers @{
+    'Cache-Control' = 'no-cache'
+    'Pragma'        = 'no-cache'
 }
 Expand-Archive -Path $tmpZip -DestinationPath $tmpDir -Force
 
