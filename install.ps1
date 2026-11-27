@@ -1,6 +1,6 @@
 # SYRMA_HW_Tester installer
-# Usage (Administrator PowerShell):
-#   irm https://releases.mviis.in/syrma-release-hw-ir/releases/latest | iex
+# Usage:
+#   .\install.ps1
 
 $ErrorActionPreference = 'Stop'
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
@@ -11,16 +11,8 @@ $BaseUrl = 'https://releases.mviis.in'   # your domain (GitHub Pages)
 
 $AppName     = 'SYRMA_HW_Tester'
 $ExeName     = "$AppName.exe"
-$InstallDir  = "C:\$AppName"
+$InstallDir  = Join-Path ([Environment]::GetFolderPath('MyDocuments')) $AppName
 $DownloadUrl = "$BaseUrl/syrma-release-hw-ir/releases/latest/$AppName.zip"
-
-# ---- Require admin (C:\ folder + system PATH + all-users shortcuts) ---------
-$isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()
-           ).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
-if (-not $isAdmin) {
-    Write-Host "Please run PowerShell as Administrator and try again." -ForegroundColor Red
-    return
-}
 
 Write-Host "Installing $AppName to $InstallDir ..." -ForegroundColor Cyan
 
@@ -32,13 +24,19 @@ $tmpZip = Join-Path $env:TEMP "$AppName.zip"
 $tmpDir = Join-Path $env:TEMP "$AppName-extract"
 if (Test-Path $tmpDir) { Remove-Item $tmpDir -Recurse -Force }
 
-Write-Host "Downloading Packages..."
-try {
-    Write-Progress -Activity "Downloading $AppName" -Status "Downloading package..." -PercentComplete 0
-    Invoke-WebRequest -Uri $DownloadUrl -OutFile $tmpZip -UseBasicParsing
-}
-finally {
-    Write-Progress -Activity "Downloading $AppName" -Completed
+$localZip = Join-Path $PSScriptRoot "syrma-release-hw-ir\releases\latest\$AppName.zip"
+if (Test-Path $localZip) {
+    Write-Host "Using local release package..."
+    Copy-Item $localZip $tmpZip -Force
+} else {
+    Write-Host "Downloading Packages..."
+    try {
+        Write-Progress -Activity "Downloading $AppName" -Status "Downloading package..." -PercentComplete 0
+        Invoke-WebRequest -Uri $DownloadUrl -OutFile $tmpZip -UseBasicParsing
+    }
+    finally {
+        Write-Progress -Activity "Downloading $AppName" -Completed
+    }
 }
 Expand-Archive -Path $tmpZip -DestinationPath $tmpDir -Force
 
@@ -59,25 +57,25 @@ if (Test-Path $cfgTarget) {
 }
 
 Get-ChildItem $InstallDir -File | Unblock-File
-Remove-Item $tmpZip, $tmpDir -Recurse -Force
+Remove-Item $tmpZip -Force -ErrorAction SilentlyContinue
+Remove-Item $tmpDir -Recurse -Force -ErrorAction SilentlyContinue
 
-# Let normal users edit config.ini without admin
-icacls $InstallDir /grant "*S-1-5-32-545:(OI)(CI)M" | Out-Null   # BUILTIN\Users = Modify
-
-# ---- Add to system PATH -------------------------------------------------------
-$machinePath = [Environment]::GetEnvironmentVariable('Path', 'Machine')
-if (($machinePath -split ';') -notcontains $InstallDir) {
-    [Environment]::SetEnvironmentVariable('Path', "$machinePath;$InstallDir", 'Machine')
-    Write-Host "Added $InstallDir to system PATH."
+# ---- Add to user PATH --------------------------------------------------------
+$userPath = [Environment]::GetEnvironmentVariable('Path', 'User')
+if (($userPath -split ';') -notcontains $InstallDir) {
+    $newUserPath = (@($userPath -split ';' | Where-Object { $_ }) + $InstallDir) -join ';'
+    [Environment]::SetEnvironmentVariable('Path', $newUserPath, 'User')
+    Write-Host "Added $InstallDir to user PATH."
 }
 $env:Path += ";$InstallDir"
 
-# ---- Shortcuts (all users): Desktop + Start Menu ------------------------------
+# ---- Shortcuts (current user): Desktop + Start Menu --------------------------
 $exePath = Join-Path $InstallDir $ExeName
 $shell   = New-Object -ComObject WScript.Shell
+$startMenuPrograms = Join-Path ([Environment]::GetFolderPath('StartMenu')) 'Programs'
 $links   = @(
-    (Join-Path ([Environment]::GetFolderPath('CommonDesktopDirectory')) "$AppName.lnk"),
-    (Join-Path ([Environment]::GetFolderPath('CommonPrograms'))         "$AppName.lnk")
+    (Join-Path ([Environment]::GetFolderPath('Desktop')) "$AppName.lnk"),
+    (Join-Path $startMenuPrograms "$AppName.lnk")
 )
 foreach ($lnk in $links) {
     $s = $shell.CreateShortcut($lnk)
@@ -91,4 +89,4 @@ Write-Host ""
 Write-Host "$AppName installed successfully." -ForegroundColor Green
 Write-Host "  Folder   : $InstallDir"
 Write-Host "  Run      : $AppName   (in a new terminal), or use the Desktop / Start Menu shortcut"
-Write-Host "  Uninstall: irm $BaseUrl/syrma-release-hw-ir/uninstall | iex"
+Write-Host "  Uninstall: .\uninstall.ps1"
